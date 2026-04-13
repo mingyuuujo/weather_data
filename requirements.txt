@@ -1,0 +1,6 @@
+# Vercel(및 루트 기준 pip)용. 로컬 백엔드 전용 venv는 backend/requirements.txt 유지.
+fastapi>=0.110
+openpyxl>=3.1.0
+pydantic>=2.0
+python-multipart>=0.0.9
+uvicorn[standard]>=0.27

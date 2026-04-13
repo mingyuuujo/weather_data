@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>항만공사 작업일수 산정시스템</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- <link href="https://fonts.googleapis.com/css2?family=DungGeunMo&display=swap" rel="stylesheet"> -->
+
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1><i class="fas fa-map-marked-alt"></i> 항만공사 작업일수 산정시스템</h1>
+            <!--<p>전국의 종관기상관측소, 파고부이관측소, 황사관측소 정보를 지도 기반으로 제공하며, 기상자료를 조회하고 산정할 수 있습니다.</p>-->
+            <p>기상청 관측소의 최신자료는 전년도 기준으로 수록되며, 해당 연도의 자료는 익년 초에 갱신됩니다.</p>
+            <span class="header-sub">자료 수록 기간 : 1995 – 2025년 (관측소별 상이)</span>
+        </header>
+        
+        <div class="map-container">
+            <!-- Legend -->
+            <div class="legend">
+                <h3><i class="fas fa-list"></i> 관측소 범례</h3>
+                <div class="legend-item clickable active" data-category="기상관측소" onclick="toggleCategory('기상관측소')">
+                    <span class="legend-marker weather-station"></span>
+                    <span>기상관측소</span>
+                </div>
+                <div class="legend-item clickable active" data-category="파고부이관측소" onclick="toggleCategory('파고부이관측소')">
+                    <span class="legend-marker wave-buoy"></span>
+                    <span>파고부이관측소</span>
+                </div>
+                <div class="legend-item clickable active" data-category="황사관측소" onclick="toggleCategory('황사관측소')">
+                    <span class="legend-marker dust-station"></span>
+                    <span>황사관측소</span>
+                </div>
+                <button class="btn-reset-filter" onclick="resetCategoryFilter()">
+                    <i class="fas fa-redo"></i> 필터 초기화
+                </button>
+                
+                <!-- 어항 조회 -->
+                <div class="fishing-ports-section">
+                    <h3 class="fishing-ports-title"><i class="fas fa-anchor"></i> 어항 조회</h3>
+                    <div class="port-search-wrap">
+                        <input type="text" id="port-search-input" class="port-search-input" placeholder="항구명 검색 (예: 보령항)" autocomplete="off">
+                        <div class="port-search-actions">
+                            <button type="button" class="btn-port-search" onclick="searchFishingPort()">
+                                <i class="fas fa-search"></i> 검색
+                            </button>
+                            <button type="button" class="btn-port-marker-reset" onclick="clearFishingPortMarker()" title="지도의 어항 마커 제거">
+                                <i class="fas fa-eraser"></i> 초기화
+                            </button>
+                        </div>
+                    </div>
+                    <div class="port-category-tabs">
+                        <button type="button" class="port-category-btn active" data-category="국가어항" onclick="showPortListByCategory('국가어항')">국가어항</button>
+                        <button type="button" class="port-category-btn" data-category="정주어항" onclick="showPortListByCategory('정주어항')">정주어항</button>
+                        <button type="button" class="port-category-btn" data-category="지방어항" onclick="showPortListByCategory('지방어항')">지방어항</button>
+                    </div>
+                    <div id="fishing-port-list" class="fishing-port-list">
+                        <p class="port-list-hint">위 탭을 클릭하면 해당 어항 목록이 버튼으로 표시됩니다.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Map -->
+            <div id="map"></div>
+            
+            <!-- Selected Stations Panel -->
+            <div class="info-panel">
+                <h3><i class="fas fa-check-circle"></i> 관측소 선택</h3>
+                <div id="selected-stations">
+                    <p class="no-selection">선택된 관측소가 없습니다.</p>
+                </div>
+                
+                <!-- Debug Panel 
+                <div class="debug-panel" style="margin-top: 20px; padding: 10px; background: #f8f9fa; border-radius: 5px; border: 1px solid #dee2e6;">
+                    <h4><i class="fas fa-bug"></i> 디버깅 도구</h4>
+                    <button id="debug-spreadsheet-btn" style="margin: 5px; padding: 8px 16px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                        <i class="fas fa-search"></i> 스프레드시트 구조 분석
+                    </button>
+                    <button id="debug-filtering-btn" style="margin: 5px; padding: 8px 16px; background: #6c757d; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                        <i class="fas fa-filter"></i> 필터링 과정 시뮬레이션
+                    </button>
+                </div>  -->
+            </div>
+        </div>
+
+        <footer class="footer">
+            <div class="footer-inner">
+                <p class="footer-desc">
+                    <i class="fas fa-cloud-sun"></i> 본 서비스는 기상청에서 제공하는 기상·해양 API를 재가공하여 항만건설공사 작업일수 산정을 돕는 <strong>참고용 도구</strong>입니다.
+                </p>
+                <p class="footer-meta">
+                    · 자료 출처: 기상청 기상자료개방포털
+                </p>
+                <p class="footer-legal">
+                    본 산정 결과는 참고용이며, 실제 공사 작업일수 등은 관련 법규 및 관련기관 지침에 따라 별도 산정·검토하시기 바랍니다. 기상·해양 공식 자료는 기상청 기상자료개방포털을 확인하시기 바랍니다.
+                </p>
+                <div class="footer-links">
+                    <a href="terms/">이용약관</a>
+                    <span class="footer-sep">|</span>
+                    <a href="privacy/">개인정보처리방침</a>
+                    <span class="footer-sep">|</span>
+                    <a href="https://data.kma.go.kr/cmmn/main.do" target="_blank" rel="noopener noreferrer">기상청 기상자료개방포털</a>
+                </div>
+                <p class="footer-copy">
+                    © 기상자료 관측소 통합 조회 시스템. 기상 자료의 저작권은 기상청에 있습니다.
+                </p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <!-- SheetJS for Excel export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    
+    <!-- 통합 템플릿 엑셀 API (FastAPI). 로컬: python -m uvicorn main:app --app-dir backend -->
+    <script>
+    (function () {
+        if (typeof window.UNIFIED_EXCEL_API_BASE !== 'undefined' && window.UNIFIED_EXCEL_API_BASE) return;
+        window.UNIFIED_EXCEL_API_BASE = /^https?:/i.test(location.protocol)
+            ? location.origin
+            : 'http://127.0.0.1:8000';
+    })();
+    </script>
+    <!-- Custom JS -->
+    <script src="data_coverage_config.js"></script>
+    <script src="weather_data_calculator.js"></script>
+    <script src="weather_data_display.js"></script>
+    <script src="weather_data_connection.js"></script>
+    <script src="shared_utils.js"></script>
+    <script src="phenomenon_calculator.js"></script>
+    <script src="phenomenon_connection.js"></script>
+    <script src="basic_data_calculator.js"></script>
+    <script src="basic_data_connection.js"></script>
+    <script src="fishing_ports_station.js"></script>
+    <!-- <script src="debug_spreadsheet.js"></script>  -->
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+# 디렉터리 목록 비공개 (폴더 클릭 시 index.html 목록 대신 차단)
+Options -Indexes
+
+# 폴더 요청 시 index.html 자동 제공
+DirectoryIndex index.html
+
+# Clean URL: /terms, /terms/ → terms/index.html (주소창에는 /terms 유지)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+    RewriteRule ^terms/?$ terms/index.html [L]
+    RewriteRule ^privacy/?$ privacy/index.html [L]
+</IfModule>

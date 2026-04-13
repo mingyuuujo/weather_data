@@ -1,0 +1,7 @@
+backend/.venv
+**/__pycache__
+**/*.pyc
+.git
+# 로컬/변환용 대용량 JSON(사이트·엑셀 API에 불필요하면 제외해 배포 용량·한도 절약)
+month_data.json
+daily_data.json

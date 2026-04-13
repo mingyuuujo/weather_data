@@ -1,0 +1,23 @@
+# Python
+backend/.venv/
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Vercel
+.vercel/
+
+# 대용량 로컬 JSON (GitHub 100MB 제한·저장소 비대화 방지 — 정말 필요하면 Git LFS 쓰거나 아래 줄 제거)
+month_data.json
+daily_data.json
+
+서버 호스팅.TXT
