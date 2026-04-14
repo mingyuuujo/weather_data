@@ -21,3 +21,11 @@ month_data.json
 daily_data.json
 
 서버 호스팅.TXT
+
+# 로컬 전용 안내서 (GitHub에 올리지 않음)
+Git_Render_배포_가이드_비개발자용.md
+
+# 사용자 개인 설명구조
+data.md
+data connect.md
+
